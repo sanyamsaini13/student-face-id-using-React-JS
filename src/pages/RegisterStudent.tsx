@@ -14,28 +14,61 @@ const RegisterStudent = () => {
     name: '',
     rollNo: '',
     studentId: '',
+    email: '',
+    phone: '',
+    department: '',
   });
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Validate required fields
     if (!formData.name || !formData.rollNo || !formData.studentId) {
-      toast.error('Please fill all fields');
+      toast.error('Please fill all required fields');
       return;
     }
 
     setLoading(true);
     try {
-      const response = await api.post('/register_student', formData);
+      // Transform camelCase to snake_case for backend
+      const payload = {
+        student_id: formData.studentId,
+        name: formData.name,
+        roll_no: formData.rollNo,
+        email: formData.email || undefined,
+        phone: formData.phone || undefined,
+        department: formData.department || undefined,
+      };
+
+      console.log('Sending payload:', payload); // Debug log
+      
+      const response = await api.post('/register_student', payload);
+      
+      console.log('Response:', response.data); // Debug log
+      
       toast.success('Student registered successfully!');
       
       // Navigate to capture images page with student data
       setTimeout(() => {
-        navigate('/capture-images', { state: { student: formData } });
+        navigate('/capture-images', { 
+          state: { 
+            student: {
+              studentId: formData.studentId,
+              name: formData.name,
+              rollNo: formData.rollNo
+            }
+          } 
+        });
       }, 1000);
+      
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to register student');
+      console.error('Registration error:', error); // Debug log
+      
+      const errorMessage = error.response?.data?.message || 
+                          error.message || 
+                          'Failed to register student';
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -66,7 +99,9 @@ const RegisterStudent = () => {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="name">Student Name</Label>
+              <Label htmlFor="name">
+                Student Name <span className="text-destructive">*</span>
+              </Label>
               <Input
                 id="name"
                 type="text"
@@ -74,29 +109,77 @@ const RegisterStudent = () => {
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="h-12"
+                required
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="rollNo">Roll Number</Label>
-              <Input
-                id="rollNo"
-                type="text"
-                placeholder="Enter roll number"
-                value={formData.rollNo}
-                onChange={(e) => setFormData({ ...formData, rollNo: e.target.value })}
-                className="h-12"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="studentId">Student ID</Label>
+              <Label htmlFor="studentId">
+                Student ID <span className="text-destructive">*</span>
+              </Label>
               <Input
                 id="studentId"
                 type="text"
-                placeholder="Enter student ID"
+                placeholder="e.g., STU001"
                 value={formData.studentId}
                 onChange={(e) => setFormData({ ...formData, studentId: e.target.value })}
+                className="h-12"
+                required
+              />
+              <p className="text-xs text-muted-foreground">
+                Unique identifier for the student
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="rollNo">
+                Roll Number <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="rollNo"
+                type="text"
+                placeholder="e.g., 2024001"
+                value={formData.rollNo}
+                onChange={(e) => setFormData({ ...formData, rollNo: e.target.value })}
+                className="h-12"
+                required
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email (Optional)</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="student@example.com"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="h-12"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone (Optional)</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="1234567890"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  className="h-12"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="department">Department (Optional)</Label>
+              <Input
+                id="department"
+                type="text"
+                placeholder="e.g., Computer Science"
+                value={formData.department}
+                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                 className="h-12"
               />
             </div>
@@ -106,7 +189,14 @@ const RegisterStudent = () => {
               className="w-full h-12 text-lg font-semibold gradient-primary hover:opacity-90"
               disabled={loading}
             >
-              {loading ? 'Registering...' : 'Register & Capture Images'}
+              {loading ? (
+                <>
+                  <span className="animate-spin mr-2">⏳</span>
+                  Registering...
+                </>
+              ) : (
+                'Register & Capture Images'
+              )}
             </Button>
           </form>
         </Card>

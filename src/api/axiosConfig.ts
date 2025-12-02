@@ -2,10 +2,7 @@ import axios from 'axios';
 
 // Configure axios instance with Flask backend URL
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api', // Flask backend URL
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  baseURL: 'http://localhost:5000/api' // Flask backend URL
 });
 
 // Request interceptor for adding auth tokens if needed
